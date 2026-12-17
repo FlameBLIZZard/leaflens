@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/FlameBLIZZard/leaflens/actions/workflows/ci.yml/badge.svg)](https://github.com/FlameBLIZZard/leaflens/actions/workflows/ci.yml) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo:** https://flameblizzard.github.io/leaflens/ (the model runs in your browser; nothing is uploaded).
+
 Crop-disease detection that is tested on **real field photos**, not only on lab photos.
 
 Models trained on PlantVillage routinely report 99%+ accuracy. PlantVillage photos are
