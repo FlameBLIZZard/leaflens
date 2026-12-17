@@ -67,6 +67,9 @@ with gr.Blocks(title="LeafLens") as demo:
         with gr.Column():
             verdict = gr.Markdown()
             out = gr.Label(num_top_classes=5, label="Top 5")
+    examples = sorted((ROOT / "examples").glob("*.jpg"))
+    if examples:  # the Hugging Face Space ships three PlantDoc field photos (CC BY 4.0)
+        gr.Examples([[str(e)] for e in examples], inp, label="Field photos from PlantDoc (not seen in training)")
     inp.change(predict, inp, [out, verdict])
 
 if __name__ == "__main__":

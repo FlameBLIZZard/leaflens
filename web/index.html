@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeafLens: crop-disease detection in your browser</title>
+<style>
+  :root { --ink:#1d2a1f; --muted:#5d6b60; --line:#d9e2d6; --bg:#f6f8f4; --card:#fff; --accent:#2f7d32; --warn:#b26a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { margin:0 0 4px; font-size: 28px; }
+  .lede { color:var(--muted); margin:0 0 24px; max-width: 70ch; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  #drop { border:2px dashed var(--line); border-radius:10px; min-height:280px; display:flex; align-items:center;
+          justify-content:center; text-align:center; color:var(--muted); cursor:pointer; overflow:hidden; position:relative; }
+  #drop.over { border-color: var(--accent); }
+  #drop img { max-width:100%; max-height:360px; display:block; }
+  .examples { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .examples button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px; cursor:pointer; }
+  .examples img { width:84px; height:84px; object-fit:cover; display:block; border-radius:5px; }
+  .examples small { display:block; font-size:12px; color:var(--muted); }
+  #verdict { font-size:20px; font-weight:600; margin:0 0 6px; min-height: 30px; }
+  #verdict.unsure { color: var(--warn); }
+  #verdict.sure { color: var(--accent); }
+  #note { color:var(--muted); margin:0 0 14px; min-height: 24px; }
+  .bar { display:grid; grid-template-columns: 1fr 52px; gap:8px; align-items:center; margin:6px 0; font-size:14px; }
+  .bar .track { grid-column: 1 / -1; height:8px; background:#edf1ea; border-radius:4px; overflow:hidden; }
+  .bar .fill { height:100%; background: var(--accent); }
+  .bar span:last-of-type { text-align:right; font-variant-numeric: tabular-nums; }
+  footer, .facts { color:var(--muted); font-size:14px; }
+  .facts { margin-top: 20px; }
+  .facts li { margin: 3px 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>LeafLens</h1>
+  <p class="lede">Crop-disease detection for 38 PlantVillage classes (14 crops), tested on real field photos.
+    It answers only when it is confident enough; otherwise it says it is not sure.
+    The model runs entirely in your browser, so your photo is never uploaded.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div id="drop" tabindex="0" role="button" aria-label="Choose a leaf photo">
+        <span id="hint">Drop a photo of one leaf here,<br>or click to choose one</span>
+      </div>
+      <input id="file" type="file" accept="image/*" hidden>
+      <div class="examples" id="examples"></div>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Examples: PlantDoc test photos (not seen in training), CC BY 4.0.</p>
+    </div>
+    <div class="card">
+      <p id="verdict">Loading the model…</p>
+      <p id="note"></p>
+      <div id="bars"></div>
+    </div>
+  </div>
+
+  <ul class="facts">
+    <li>EfficientNet-B0 fine-tuned on PlantVillage plus PlantDoc field photos; exported to ONNX (16 MB).</li>
+    <li>On held-out field photos: 70% top-1 accuracy overall, and about 90% on the photos it chooses to answer (threshold 75%).</li>
+    <li>It only knows 38 classes. Other plants still get a guess, usually a "not sure" one.</li>
+  </ul>
+  <footer>Code, training and evaluation: <a href="https://github.com/FlameBLIZZard/leaflens">github.com/FlameBLIZZard/leaflens</a></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script>
+const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
+const EXAMPLES = [
+  ["examples/grape_black_rot.jpg", "Grape, black rot"],
+  ["examples/tomato_healthy.jpg", "Tomato, healthy"],
+  ["examples/apple_rust.jpg", "Apple, rust"],
+];
+let session, classes, threshold;
+const $ = (id) => document.getElementById(id);
+
+function pretty(name) {
+  const [crop, disease = ""] = name.split("___");
+  return `${crop.replaceAll("_", " ")}: ${disease.replaceAll("_", " ").trim()}`;
+}
+
+// Same as the evaluation transform: resize the short side to 256, center-crop 224, ImageNet normalisation.
+function preprocess(img) {
+  const s = 256 / Math.min(img.naturalWidth, img.naturalHeight);
+  const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+  const c = document.createElement("canvas");
+  c.width = 224; c.height = 224;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -Math.floor((w - 224) / 2), -Math.floor((h - 224) / 2), w, h);
+  const px = ctx.getImageData(0, 0, 224, 224).data;
+  const x = new Float32Array(3 * 224 * 224);
+  for (let i = 0; i < 224 * 224; i++)
+    for (let ch = 0; ch < 3; ch++)
+      x[ch * 224 * 224 + i] = (px[i * 4 + ch] / 255 - MEAN[ch]) / STD[ch];
+  return new ort.Tensor("float32", x, [1, 3, 224, 224]);
+}
+
+async function classify(img) {
+  $("verdict").className = ""; $("verdict").textContent = "Thinking…";
+  const out = await session.run({ image: preprocess(img) });
+  const logits = out.logits.data, m = Math.max(...logits);
+  const e = Array.from(logits, (v) => Math.exp(v - m)), z = e.reduce((a, b) => a + b, 0);
+  const p = e.map((v) => v / z);
+  const top = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+  const [best, bi] = top[0];
+  if (best >= threshold) {
+    $("verdict").className = "sure";
+    $("verdict").textContent = `${pretty(classes[bi])} (${Math.round(best * 100)}% confident)`;
+    $("note").textContent = "";
+  } else {
+    $("verdict").className = "unsure";
+    $("verdict").textContent = "Not sure";
+    $("note").textContent = `Best guess: ${pretty(classes[bi])} (${Math.round(best * 100)}%), below the ` +
+      `${Math.round(threshold * 100)}% needed to answer. Try a closer, well-lit photo of one leaf.`;
+  }
+  $("bars").innerHTML = top.map(([v, i]) =>
+    `<div class="bar"><span>${pretty(classes[i])}</span><span>${(v * 100).toFixed(1)}%</span>
+     <div class="track"><div class="fill" style="width:${(v * 100).toFixed(1)}%"></div></div></div>`).join("");
+}
+
+function show(src) {
+  const img = new Image();
+  img.onload = () => { $("drop").replaceChildren(img); classify(img); };
+  img.src = src;
+}
+
+function fromFile(f) { if (f && f.type.startsWith("image/")) show(URL.createObjectURL(f)); }
+
+async function init() {
+  [classes, threshold] = await Promise.all([
+    fetch("model/classes.json").then((r) => r.json()),
+    fetch("model/abstain_field.json").then((r) => r.json()).then((j) => j.threshold),
+  ]);
+  session = await ort.InferenceSession.create("model/leaflens_field_fp32.onnx", { executionProviders: ["wasm"] });
+  $("verdict").textContent = "Ready: choose a photo or an example.";
+  $("examples").innerHTML = EXAMPLES.map(([src, label]) =>
+    `<button data-src="${src}" title="${label}"><img src="${src}" alt="${label}"><small>${label}</small></button>`).join("");
+  $("examples").querySelectorAll("button").forEach((b) => b.onclick = () => show(b.dataset.src));
+  const drop = $("drop");
+  drop.onclick = () => $("file").click();
+  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("file").click(); };
+  $("file").onchange = (e) => fromFile(e.target.files[0]);
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); fromFile(e.dataTransfer.files[0]); };
+}
+init().catch((e) => { $("verdict").textContent = "Could not load the model: " + e.message; });
+</script>
+</body>
+</html>
