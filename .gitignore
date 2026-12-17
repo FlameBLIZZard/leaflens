@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/raw/
+data/plantvillage/
+data/plantdoc/
+data/phone/
+checkpoints/
+*.egg-info/
+data/pp2021/
