@@ -1,0 +1,25 @@
+{
+  "run": "field",
+  "target": 0.9,
+  "threshold": 0.7496,
+  "sets": {
+    "plantdoc_val": {
+      "n": 466,
+      "all_accuracy": 0.7232,
+      "coverage": 0.4979,
+      "answered_accuracy": 0.9009
+    },
+    "plantdoc_test": {
+      "n": 225,
+      "all_accuracy": 0.7022,
+      "coverage": 0.5289,
+      "answered_accuracy": 0.8992
+    },
+    "pp2021_test": {
+      "n": 1450,
+      "all_accuracy": 0.5262,
+      "coverage": 0.2938,
+      "answered_accuracy": 0.6995
+    }
+  }
+}

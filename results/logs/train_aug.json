@@ -1,0 +1,49 @@
+{
+  "args": {
+    "run": "aug",
+    "arch": "efficientnet_b0",
+    "aug": "field",
+    "extra": "none",
+    "extra_repeat": 4,
+    "init": "",
+    "epochs": 5,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "workers": 8,
+    "seed": 0
+  },
+  "log": [
+    {
+      "epoch": 0,
+      "lab_val_acc": 0.9774,
+      "field_val_acc": 0.2296,
+      "elapsed_s": 164
+    },
+    {
+      "epoch": 1,
+      "lab_val_acc": 0.9906,
+      "field_val_acc": 0.2575,
+      "elapsed_s": 281
+    },
+    {
+      "epoch": 2,
+      "lab_val_acc": 0.9928,
+      "field_val_acc": 0.2618,
+      "elapsed_s": 397
+    },
+    {
+      "epoch": 3,
+      "lab_val_acc": 0.9956,
+      "field_val_acc": 0.2833,
+      "elapsed_s": 512
+    },
+    {
+      "epoch": 4,
+      "lab_val_acc": 0.9952,
+      "field_val_acc": 0.2597,
+      "elapsed_s": 628
+    }
+  ],
+  "minutes": 10.5
+}

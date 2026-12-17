@@ -1,0 +1,20 @@
+{
+  "mapping": {
+    "healthy": "Apple___healthy",
+    "scab": "Apple___Apple_scab",
+    "rust": "Apple___Cedar_apple_rust",
+    "frog_eye_leaf_spot": "Apple___Black_rot"
+  },
+  "kept": 1450,
+  "per_class": {
+    "Apple___Apple_scab": 483,
+    "Apple___Cedar_apple_rust": 186,
+    "Apple___Black_rot": 318,
+    "Apple___healthy": 463
+  },
+  "skipped": {
+    "complex": 160,
+    "multi_label": 136,
+    "powdery_mildew": 118
+  }
+}

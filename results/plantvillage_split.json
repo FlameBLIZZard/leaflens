@@ -1,0 +1,17 @@
+{
+  "images": 54305,
+  "classes": 38,
+  "leaves": 21324,
+  "images_without_leaf_id": 13815,
+  "official_split": {
+    "train": 43596,
+    "test": 10709,
+    "test_images_whose_leaf_is_also_in_train": 15,
+    "test_leak_pct": 0.1
+  },
+  "leaf_grouped_split": {
+    "train": 37988,
+    "test": 10873,
+    "val": 5444
+  }
+}

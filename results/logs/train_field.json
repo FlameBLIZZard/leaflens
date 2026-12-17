@@ -1,0 +1,55 @@
+{
+  "args": {
+    "run": "field",
+    "arch": "efficientnet_b0",
+    "aug": "field",
+    "extra": "plantdoc",
+    "extra_repeat": 4,
+    "init": "",
+    "epochs": 6,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "workers": 8,
+    "seed": 0
+  },
+  "log": [
+    {
+      "epoch": 0,
+      "lab_val_acc": 0.9759,
+      "field_val_acc": 0.5773,
+      "elapsed_s": 180
+    },
+    {
+      "epoch": 1,
+      "lab_val_acc": 0.978,
+      "field_val_acc": 0.6395,
+      "elapsed_s": 315
+    },
+    {
+      "epoch": 2,
+      "lab_val_acc": 0.989,
+      "field_val_acc": 0.6996,
+      "elapsed_s": 451
+    },
+    {
+      "epoch": 3,
+      "lab_val_acc": 0.9939,
+      "field_val_acc": 0.706,
+      "elapsed_s": 587
+    },
+    {
+      "epoch": 4,
+      "lab_val_acc": 0.9956,
+      "field_val_acc": 0.7189,
+      "elapsed_s": 723
+    },
+    {
+      "epoch": 5,
+      "lab_val_acc": 0.9958,
+      "field_val_acc": 0.7232,
+      "elapsed_s": 859
+    }
+  ],
+  "minutes": 14.3
+}

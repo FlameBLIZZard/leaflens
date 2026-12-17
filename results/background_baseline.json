@@ -1,0 +1,9 @@
+{
+  "run": "baseline",
+  "n": 3000,
+  "accuracy": {
+    "original": 0.9953,
+    "black_background": 0.794,
+    "field_background": 0.7297
+  }
+}

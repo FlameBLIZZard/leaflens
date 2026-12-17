@@ -1,0 +1,19 @@
+{
+  "run": "field",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "threads": 24,
+  "models": {
+    "fp32": {
+      "size_mb": 16.2,
+      "cpu_latency_ms_batch1": 3.42,
+      "plantdoc_test_acc": 0.7067,
+      "pp2021_test_acc": 0.5186
+    },
+    "int8": {
+      "size_mb": 4.86,
+      "cpu_latency_ms_batch1": 3.41,
+      "plantdoc_test_acc": 0.6489,
+      "pp2021_test_acc": 0.4683
+    }
+  }
+}
